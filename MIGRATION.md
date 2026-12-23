@@ -37,6 +37,24 @@ In a column of the type `DATE` that you created yourself, a `Date` at midnight l
 time is now stored as the day before if your time zone is ahead of UTC. Pass the day
 as text instead, such as `'2026-07-01'`.
 
+### One pool for all modules
+
+All modules of a kernel share one pool. Before, every module had its own.
+
+- `POSTGRES_MAX_CON` applies to the whole app. If you set it, multiply it by the
+  number of modules with a database to keep the old limit. Without it, the limit is
+  10, before it was 10 for each module.
+- `getRawDBObject()` returns the shared pool. Never call `end()` on it.
+- The pool closes when the last module disconnects. After `disconnect()` a query
+  throws an error.
+
+### Updates run in a transaction
+
+Database updates and the creation of a new database run in a transaction. Updates
+that use `getRawDBObject()`, catch errors or need statements such as
+`CREATE INDEX CONCURRENTLY` have to be changed, see the
+[MIGRATION.md of core](https://github.com/GrandlineX/core/blob/HEAD/MIGRATION.md).
+
 ### Failed queries throw an error
 
 `runScripts` logged an error and returned an empty list. So `getObjById` returned

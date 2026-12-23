@@ -186,7 +186,9 @@ describe('errors', () => {
   });
 
   test('a lost idle connection does not end the process', async () => {
-    const { db: idle } = createDb();
+    // Its own kernel, and with it its own pool
+    const own = new TestKernel('TestKernel', 'tkernel', import.meta.dirname);
+    const idle = new PGCon(new Mod(schema, own), '0');
     await idle.start();
     const { rows } = await idle.queryScript<{ pid: number }>({
       exec: 'SELECT pg_backend_pid() AS pid;',
@@ -204,4 +206,55 @@ describe('errors', () => {
     expect(await idle.getCurrenDBVersion()).toBe('0');
     await idle.disconnect();
   });
+});
+
+test('a start that failed halfway is repeated from the beginning', async () => {
+  const name = `${schema}_half`;
+  let fail = true;
+  class HalfDb extends PGCon {
+    async initNewDB(): Promise<void> {
+      if (fail) {
+        throw new Error('init failed');
+      }
+      await this.setConfig('ready', 'yes');
+    }
+  }
+  const create = () => {
+    const half = new HalfDb(new Mod(name, kernel), '0');
+    return { half, list: half.registerEntity(new Meeting()) };
+  };
+  const first = create();
+  await expect(first.half.start()).rejects.toThrow('init failed');
+  await first.half.disconnect();
+
+  fail = false;
+  const { half, list } = create();
+  await half.start();
+  expect((await half.getConfig('ready'))?.c_value).toBe('yes');
+  expect(await list.count()).toBe(0);
+  await half.runScripts({ exec: `DROP SCHEMA ${name} CASCADE;`, param: [] });
+  await half.disconnect();
+});
+
+test('a value with a quote can be stored in the config', async () => {
+  await db.setConfig("o'neil", "it's");
+  expect((await db.getConfig("o'neil"))?.c_value).toBe("it's");
+  await db.removeConfig("o'neil");
+});
+
+test.each([
+  ['with upper case letters', `Fixes_Upper_${process.pid}`, false],
+  ['that exists but is empty', `fixes_empty_${process.pid}`, true],
+])('a schema %s can be started twice', async (_, name, exists) => {
+  if (exists) {
+    await db.runScripts({ exec: `CREATE SCHEMA ${name};`, param: [] });
+  }
+  for (const isNew of [true, false]) {
+    const other = new PGCon(new Mod(name, kernel), '0');
+    other.registerEntity(new Meeting());
+    await other.start();
+    expect(other.getNew()).toBe(isNew);
+    await other.disconnect();
+  }
+  await db.runScripts({ exec: `DROP SCHEMA ${name} CASCADE;`, param: [] });
 });

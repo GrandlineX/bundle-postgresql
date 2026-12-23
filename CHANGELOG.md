@@ -3,14 +3,23 @@ All notable changes to this project will be documented in this file.
 
 ## [4.0.0-alpha.1] - Unreleased
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
+### Added
+- `transaction()`: all calls within belong to it, also those of the entities and of other modules. An error undoes everything
 ### Changed
 - Breaking: needs exactly `@grandlinex/core` 4.0.0-alpha.1
+- Breaking: all modules of a kernel share one pool, so `POSTGRES_MAX_CON` applies to the whole app
+- Breaking: database updates and the creation of a new database run in a transaction
+- `queryScript` logs a failed query like `runScripts`, and `printLog` includes its queries
+- The start also works if the schema exists but is still empty
 - Breaking: `runScripts`, and with it all functions of the entities, throws an error if a query fails instead of returning an empty result
 - Breaking: dates are written in UTC, before in the time zone of the process. If your app did not run in UTC, convert the old data once
 ### Fixed
 - Dates came back shifted if the process did not run in UTC
 - `alterTableAddColumn` and `alterTableDeleteColumn` reported success after an error, so the update never ran again
 - Losing an idle connection, for example when the database restarts, no longer ends the process
+- A start that failed while creating the database no longer leaves an incomplete one behind that the next start takes for complete
+- `setConfig` and `getConfig` accept values with a quote
+- A schema name with upper case letters no longer stops the second start
 - `notIn` with an empty list finds everything, `in` with an empty list finds nothing
 
 ## [3.0.0] - 2026-08-22
