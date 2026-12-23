@@ -29,6 +29,12 @@ GrandLineX is an out-of-the-box server framework.
 
 
 
+## Dates
+
+Dates are stored in UTC, whatever the time zone of your app is. If you used version 3
+or older outside of UTC, convert the old data once, see
+[MIGRATION.md](MIGRATION.md).
+
 ## Documentation
 - [Documentation](https://grandlinex.github.io/bundle-postgresql/)
 - [GrandLineX Docs](https://grandlinex.github.io/docs/)

@@ -59,11 +59,17 @@ function aFilter<E extends CoreEntity>(
     case 'in': {
       const vals = (s as any).value as any[];
       vals.forEach((v) => convertSpecialFields(meta, v, param));
+      if (vals.length === 0) {
+        return 'FALSE';
+      }
       return `${key} IN (${vals.map(() => count.next()).join(', ')})`;
     }
     case 'notIn': {
       const vals = (s as any).value as any[];
       vals.forEach((v) => convertSpecialFields(meta, v, param));
+      if (vals.length === 0) {
+        return 'TRUE';
+      }
       return `${key} NOT IN (${vals.map(() => count.next()).join(', ')})`;
     }
     case 'between': {

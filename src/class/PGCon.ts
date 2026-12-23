@@ -64,7 +64,9 @@ export default class PGCon<
 
     this.db = null;
     this.printLog = printLog;
+    // Dates are written and read in UTC, whatever the time zone of the process is
     pg.types.setTypeParser(1114, (str) => moment.utc(str).toDate());
+    pg.defaults.parseInputDatesAsUTC = true;
   }
 
   async createEntity<E extends CoreEntity>(
@@ -345,6 +347,9 @@ export default class PGCon<
         password: pw,
         max: maxCon ? parseInt(maxCon, 10) : undefined,
       });
+      // Without this, losing an idle connection ends the process. The pool opens a
+      // new one with the next query.
+      client.on('error', (e) => this.error('Lost idle connection', e));
       this.db = client;
       this.setConnected();
     } catch (e) {
@@ -427,6 +432,10 @@ export default class PGCon<
       : undefined;
   }
 
+  /**
+   * Runs the queries one after another. If one fails, the error is logged and
+   * thrown, and the queries after it do not run. Those before it stay.
+   */
   async runScripts(...list: RawQuery[]): Promise<QueryResult[]> {
     const output: QueryResult[] = [];
     try {
@@ -439,7 +448,7 @@ export default class PGCon<
       return output;
     } catch (e) {
       this.error(e);
-      return [];
+      throw e;
     }
   }
 

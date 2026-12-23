@@ -27,7 +27,7 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
    * @param {boolean} notNull - Whether the new column should be defined as NOT NULL.
    * @param {string} [defaultValue] - Optional default value for the new column. If supplied, the default is applied unless `deleteDefault` is true.
    * @param {boolean} [deleteDefault] - When true and a default value is supplied, the default is dropped after the column is added.
-   * @returns {Promise<boolean>} A promise that resolves to `true` if all SQL statements executed successfully, otherwise `false`.
+   * @returns {Promise<boolean>} A promise that resolves to `true`. It rejects if a statement fails, then the version of the database stays as it is.
    */
   protected async alterTableAddColumn(
     className: string,
@@ -64,7 +64,8 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
         param: [],
       });
     }
-    return (await db.runScripts(...query)).every((e) => e !== null);
+    await db.runScripts(...query);
+    return true;
   }
 
   /**
@@ -72,7 +73,7 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
    *
    * @param {string} className The name of the class representing the table. The method converts this name from camelCase to snake_case to derive the actual table name.
    * @param {string} columName The name of the column to be removed from the table.
-   * @returns {Promise<boolean>} A promise that resolves to `true` when the column has been successfully dropped from all executed queries; otherwise it resolves to `false`.
+   * @returns {Promise<boolean>} A promise that resolves to `true`. It rejects if the statement fails, then the version of the database stays as it is.
    */
   protected async alterTableDeleteColumn(
     className: string,
@@ -85,6 +86,7 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
       exec: `ALTER TABLE ${db.schemaName}.${tableName} DROP COLUMN ${columName};`,
       param: [],
     });
-    return (await db.runScripts(...query)).every((e) => e !== null);
+    await db.runScripts(...query);
+    return true;
   }
 }
