@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+### Changed
+- The npm package no longer contains `CHANGELOG.md` and `MIGRATION.md`, both files are in the repository
+
 ## [4.0.0-alpha.2] - Unreleased
 ### Added
 - Setting `POSTGRES_DATABASE`: name of the database. Without it, the database has the name of the user, as before
