@@ -17,7 +17,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - Setting `POSTGRES_MAX_CON`: most connections at the same time
 ### Changed
 - Breaking: uses a connection pool, `getRawDBObject` returns a `Pool`
-- Breaking: columns of the type `timestamp` are returned as `Date` instead of text
+- Breaking: fields with the `dataType` `date` contain a `Date` instead of text
 
 ## [2.0.0] - 2026-06-02
 ### Added

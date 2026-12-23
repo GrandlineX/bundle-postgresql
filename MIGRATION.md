@@ -34,8 +34,8 @@ while `runScripts` logs it and returns an empty list.
 
 ## From 1.3 to 2.0
 
-The changes since 2.0.1 matter if you use the driver directly:
+Since 2.0.1:
 
+- Fields with the `dataType` `date` contain a `Date`. Before, they contained text.
 - `getRawDBObject()` returns a `Pool` instead of a `Client`. For a transaction, get
   a client with `pool.connect()` and release it afterwards.
-- Columns of the type `timestamp` are returned as `Date` instead of text.
