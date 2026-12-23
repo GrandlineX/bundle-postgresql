@@ -21,6 +21,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - Breaking: `runScripts`, and with it all functions of the entities, throws an error if a query fails instead of returning an empty result
 - Breaking: dates are written in UTC, before in the time zone of the process. If your app did not run in UTC, convert the old data once
 - The README describes installation, use and settings, and links to the new documentation
+- The npm package no longer contains the settings of the build
 ### Fixed
 - Fields with upper case letters in their name, such as `startsAt`, were missing in objects from the database
 - `null` in a field with the `dataType` `json` is stored as `NULL`, so `isNull` finds it
