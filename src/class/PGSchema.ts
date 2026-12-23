@@ -179,7 +179,7 @@ export default class PGSchema implements SQLSchemaDriver {
 
     actions.push(
       ...without(after.unique, before.unique).map(
-        (el) => `ADD ${uniqueSQL(el)}`,
+        (el) => `ADD ${uniqueSQL(this.db.dialect, el)}`,
       ),
       ...without(after.checks, before.checks).map(
         (el) => `ADD ${checkSQL(el)}`,
