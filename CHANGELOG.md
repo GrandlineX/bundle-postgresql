@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [4.0.0-alpha.2] - Unreleased
+### Added
+- Setting `POSTGRES_DATABASE`: name of the database. Without it, the database has the name of the user, as before
+
 ## [4.0.0-alpha.1] - Unreleased
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 ### Added

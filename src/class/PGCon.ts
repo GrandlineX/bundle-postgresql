@@ -96,6 +96,7 @@ export default class PGCon<
     const port = store.get('POSTGRES_PORT');
     const password = store.get('POSTGRES_PASSWORD');
     const user = store.get('POSTGRES_USER');
+    const database = store.get('POSTGRES_DATABASE');
     const maxCon = store.get('POSTGRES_MAX_CON');
     if (!host || !port || !password || !user) {
       this.error('NO PG CONFIG FOUND');
@@ -107,6 +108,7 @@ export default class PGCon<
       port: Number(port),
       password,
       max: maxCon ? parseInt(maxCon, 10) : undefined,
+      database,
     });
     try {
       await this.createSchema();

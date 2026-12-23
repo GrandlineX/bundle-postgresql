@@ -96,6 +96,21 @@ describe('shared pool', () => {
     await b.disconnect();
   });
 
+  test('POSTGRES_DATABASE selects the database', async () => {
+    const current = async (db: PGCon) =>
+      (await db.getRawDBObject()!.query('SELECT current_database() AS name;'))
+        .rows[0].name;
+    // This database exists on every server
+    const other = await createTwo('other', (kernel) =>
+      kernel.getConfigStore().set('POSTGRES_DATABASE', 'postgres'),
+    );
+    expect(await current(other.a)).toBe('postgres');
+    await drop(other.a);
+    await drop(other.b);
+    await other.a.disconnect();
+    await other.b.disconnect();
+  });
+
   test('a transaction covers all modules', async () => {
     const { a, b, pool } = await createTwo('both');
     await expect(

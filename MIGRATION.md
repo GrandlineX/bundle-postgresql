@@ -20,6 +20,9 @@ In Kubernetes, a service with the name `postgres` sets `POSTGRES_PORT` to an add
 `tcp://10.0.0.1:5432`. Set `POSTGRES_PORT` in the container yourself, or turn that off with
 `enableServiceLinks: false`.
 
+The new setting `POSTGRES_DATABASE` is optional. Without it, the database still has the name of
+the user. If your environment already contains a variable with this name, the app now uses it.
+
 ### One schema for all modules
 
 In version 3 every module had a schema of its own, in SQLite a file. Now all modules of
