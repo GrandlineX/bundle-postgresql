@@ -34,6 +34,7 @@ const options: Parameters<typeof TestLib.testTransaction>[0] = {
 TestLib.testTransaction(options);
 TestLib.testSQL(options);
 TestLib.testQuery(options);
+TestLib.testQueue(options);
 TestLib.testSchema(options);
 
 const run = `pool_${Date.now().toString(36)}`;
