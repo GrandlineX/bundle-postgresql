@@ -36,11 +36,12 @@ class Mod extends CoreKernelModule<ICoreKernel<any>, any, null, null, null> {
 }
 
 const kernel = new TestKernel('TestKernel', 'tkernel', import.meta.dirname);
-// The schema has the name of the module, so every run uses its own
+// Every run uses its own schema
 const schema = `fixes_${process.pid}_${Date.now()}`;
+kernel.getConfigStore().set('DB_SCHEMA', schema);
 
 function createDb(version = '0') {
-  const db = new PGCon(new Mod(schema, kernel), version);
+  const db = new PGCon(new Mod('fix', kernel), version);
   return { db, meetings: db.registerEntity(new Meeting()) };
 }
 
@@ -77,7 +78,7 @@ describe('dates outside of UTC', () => {
     ['winter', winter, '2026-01-01 10:00:00'],
   ])('%s is stored in UTC, read and found', async (name, time, stored) => {
     const { rows } = await db.queryScript<{ time: string }>({
-      exec: `SELECT time::text AS time FROM ${schema}.meeting WHERE name = $1;`,
+      exec: `SELECT time::text AS time FROM ${schema}.fix_meeting WHERE name = $1;`,
       param: [name],
     });
     expect(rows[0]?.time).toBe(stored);
@@ -141,14 +142,14 @@ describe('errors', () => {
     await expect(
       db.runScripts(
         { exec: `SELECT * FROM ${schema}.missing;`, param: [] },
-        { exec: `DELETE FROM ${schema}.meeting;`, param: [] },
+        { exec: `DELETE FROM ${schema}.fix_meeting;`, param: [] },
       ),
     ).rejects.toThrow('missing');
     expect(await meetings.count()).toBe(3);
   });
 
   test('entities throw if the table is missing', async () => {
-    const other = new PGCon(new Mod(`${schema}_none`, kernel), '0');
+    const other = new PGCon(new Mod('none', kernel), '0');
     other.db = db.getRawDBObject();
     const none = other.registerEntity(new Meeting());
     await expect(none.getObjById('1')).rejects.toThrow();
@@ -188,7 +189,8 @@ describe('errors', () => {
   test('a lost idle connection does not end the process', async () => {
     // Its own kernel, and with it its own pool
     const own = new TestKernel('TestKernel', 'tkernel', import.meta.dirname);
-    const idle = new PGCon(new Mod(schema, own), '0');
+    own.getConfigStore().set('DB_SCHEMA', schema);
+    const idle = new PGCon(new Mod('fix', own), '0');
     await idle.start();
     const { rows } = await idle.queryScript<{ pid: number }>({
       exec: 'SELECT pg_backend_pid() AS pid;',
@@ -209,7 +211,6 @@ describe('errors', () => {
 });
 
 test('a start that failed halfway is repeated from the beginning', async () => {
-  const name = `${schema}_half`;
   let fail = true;
   class HalfDb extends PGCon {
     async initNewDB(): Promise<void> {
@@ -220,7 +221,7 @@ test('a start that failed halfway is repeated from the beginning', async () => {
     }
   }
   const create = () => {
-    const half = new HalfDb(new Mod(name, kernel), '0');
+    const half = new HalfDb(new Mod('half', kernel), '0');
     return { half, list: half.registerEntity(new Meeting()) };
   };
   const first = create();
@@ -232,7 +233,6 @@ test('a start that failed halfway is repeated from the beginning', async () => {
   await half.start();
   expect((await half.getConfig('ready'))?.c_value).toBe('yes');
   expect(await list.count()).toBe(0);
-  await half.runScripts({ exec: `DROP SCHEMA ${name} CASCADE;`, param: [] });
   await half.disconnect();
 });
 
@@ -249,8 +249,10 @@ test.each([
   if (exists) {
     await db.runScripts({ exec: `CREATE SCHEMA ${name};`, param: [] });
   }
+  const own = new TestKernel('TestKernel', 'tkernel', import.meta.dirname);
+  own.getConfigStore().set('DB_SCHEMA', name);
   for (const isNew of [true, false]) {
-    const other = new PGCon(new Mod(name, kernel), '0');
+    const other = new PGCon(new Mod('Upper', own), '0');
     other.registerEntity(new Meeting());
     await other.start();
     expect(other.getNew()).toBe(isNew);

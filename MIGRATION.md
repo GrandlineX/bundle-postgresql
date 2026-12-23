@@ -5,6 +5,26 @@
 Update `@grandlinex/core` to 4.0 as well. The changes of `core` apply as well, see its
 [MIGRATION.md](https://github.com/GrandlineX/core/blob/HEAD/MIGRATION.md).
 
+### One schema for all modules
+
+In version 3 every module had a schema of its own, in SQLite a file. Now all modules of
+an app share one, and the names of their tables start with the name of the module:
+`shop.task_card` instead of `task.card`. Follow the steps in the
+[MIGRATION.md of core](https://github.com/GrandlineX/core/blob/HEAD/MIGRATION.md) and
+start the app once with `DB_MOVE_TO_PREFIX=true`.
+
+- Everything is renamed, nothing is copied. Foreign keys, counters and views stay as
+  they are, and an error undoes the move of the module.
+- The user has to own the old schemas and needs the right to create a schema in the
+  database.
+- The old schema is dropped if nothing is left in it. Extensions stay, the log then
+  contains a warning.
+- The code of functions is not changed. If one names a table, change it yourself. The log
+  contains a warning for every function.
+- Rights that you gave to other users stay on the tables. Those on the old schema do not
+  apply to the new one, so repeat `GRANT USAGE ON SCHEMA`.
+- Tools and scripts that read the database need the new names.
+
 ### Dates are written in UTC
 
 Fields with the `dataType` `date` were read in UTC but written in the time zone of
@@ -39,7 +59,7 @@ It converts all columns of the type `TIMESTAMP` that belong to a field with the
 `dataType` `date`. For other columns, use SQL:
 
 ```sql
-UPDATE visits.visit
+UPDATE shop.visits_visit
 SET visited = visited AT TIME ZONE 'Europe/Berlin' AT TIME ZONE 'UTC';
 ```
 

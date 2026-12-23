@@ -11,8 +11,20 @@ class Mod extends CoreKernelModule<ICoreKernel<any>, any, null, null, null> {
 
 const createKernel = () =>
   new TestKernel('TestKernel', 'tkernel', import.meta.dirname);
-const drop = (db: any) =>
-  db.runScripts({ exec: `DROP SCHEMA ${db.schemaName} CASCADE;`, param: [] });
+// Other tests use the same schema at the same time
+const drop = async (db: any) => {
+  const { rows } = await db.queryScript({
+    exec: `SELECT relname::text AS name FROM pg_class
+           WHERE relnamespace = $1::regnamespace AND relkind = 'r' AND starts_with(relname, $2);`,
+    param: [db.schemaName, `${db.prefix}_`],
+  });
+  for (const { name } of rows) {
+    await db.runScripts({
+      exec: `DROP TABLE ${db.schemaName}.${name} CASCADE;`,
+      param: [],
+    });
+  }
+};
 
 const options: Parameters<typeof TestLib.testTransaction>[0] = {
   kernel: createKernel(),
@@ -23,7 +35,7 @@ TestLib.testTransaction(options);
 TestLib.testSQL(options);
 TestLib.testSchema(options);
 
-const run = `pool_${process.pid}_${Date.now()}`;
+const run = `pool_${Date.now().toString(36)}`;
 
 async function createTwo(name: string, setup?: (kernel: TestKernel) => void) {
   const kernel = createKernel();

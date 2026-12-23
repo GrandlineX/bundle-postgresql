@@ -9,6 +9,7 @@ import {
   type IDataBase,
   type RawQuery,
   type RawQueryResult,
+  type SQLOptions,
 } from '@grandlinex/core';
 import moment from 'moment';
 import pg, {
@@ -18,6 +19,7 @@ import pg, {
   type QueryResultBase,
 } from 'pg';
 import { postgresDialect } from '../util/index.js';
+import PGMove from './PGMove.js';
 import PGSchema from './PGSchema.js';
 import { openPool, releasePool, transactionsOf } from './PGPool.js';
 
@@ -26,7 +28,8 @@ type PGDBType = Pool;
 /**
  * PGCon is a PostgreSQL database connection implementation that extends {@link CoreSQLCon} and implements {@link IDataBase}.
  *
- * All connections of a kernel share one pool.
+ * All connections of a kernel share one pool and one schema. It has the name of the
+ * `appCode`, or of the setting `DB_SCHEMA`.
  *
  * @template K - Core kernel type extending {@link ICoreKernel<any>}
  * @template T - Data base type extending {@link IDataBase<any, any>} or null
@@ -55,15 +58,20 @@ export default class PGCon<
 
   readonly schemaDriver = new PGSchema(this);
 
+  /**
+   * @param options settings, or `true` to log every query
+   */
   constructor(
     module: ICoreKernelModule<any, any, any, any, any>,
     dbversion: string,
-    printLog = false,
+    options: boolean | SQLOptions = {},
   ) {
-    super(dbversion, module.getName(), module);
+    const settings =
+      typeof options === 'boolean' ? { printLog: options } : options;
+    super(dbversion, module, settings);
 
     this.db = null;
-    this.printLog = printLog;
+    this.printLog = settings.printLog ?? false;
     // Dates are written and read in UTC, whatever the time zone of the process is
     pg.types.setTypeParser(1114, (str) => moment.utc(str).toDate());
     pg.defaults.parseInputDatesAsUTC = true;
@@ -101,11 +109,8 @@ export default class PGCon<
       max: maxCon ? parseInt(maxCon, 10) : undefined,
     });
     try {
-      const { rows } = await this.queryScript<{ found: boolean }>({
-        exec: 'SELECT to_regclass($1) IS NOT NULL AS found;',
-        param: [this.tablePath('config')],
-      });
-      this.setNew(!rows[0]?.found);
+      await this.createSchema();
+      await this.prepareTables();
     } catch (e) {
       await this.disconnect();
       throw e;
@@ -117,11 +122,41 @@ export default class PGCon<
 
   protected async createStructure(): Promise<void> {
     this.log('CREATENEW');
-    await this.runScripts({
-      exec: `CREATE SCHEMA IF NOT EXISTS ${this.schemaName};`,
-      param: [],
-    });
     await super.createStructure();
+  }
+
+  protected async findOldTables(): Promise<string | null> {
+    return new PGMove(this).find();
+  }
+
+  protected async moveOldTables(): Promise<void> {
+    await new PGMove(this).move();
+  }
+
+  private async createSchema(): Promise<void> {
+    const exists = async () => {
+      const { rows } = await this.queryScript({
+        exec: 'SELECT 1 FROM pg_namespace WHERE nspname = $1;',
+        param: [this.schemaName],
+      });
+      return rows.length > 0;
+    };
+    if (await exists()) {
+      return;
+    }
+    // Modules start at the same time, and only one of them can create it
+    await this.transaction(async () => {
+      await this.queryScript({
+        exec: 'SELECT pg_advisory_xact_lock(hashtext($1));',
+        param: [`grandlinex:${this.schemaName}`],
+      });
+      if (!(await exists())) {
+        await this.runScripts({
+          exec: `CREATE SCHEMA ${this.schemaName};`,
+          param: [],
+        });
+      }
+    });
   }
 
   /**
@@ -171,6 +206,7 @@ export default class PGCon<
    * The pool is closed as soon as no module of the kernel uses it any more
    */
   async disconnect(): Promise<boolean> {
+    this.unregister();
     this.db = null;
     return releasePool(this);
   }

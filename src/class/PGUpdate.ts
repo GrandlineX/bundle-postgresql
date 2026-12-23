@@ -1,4 +1,4 @@
-import { CoreDBUpdate, type RawQuery, XUtil } from '@grandlinex/core';
+import { CoreDBUpdate, type RawQuery } from '@grandlinex/core';
 import PGCon from './PGCon.js';
 
 /**
@@ -43,29 +43,29 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
     deleteDefault?: boolean,
   ): Promise<boolean> {
     const db = this.getDb();
-    const tableName = XUtil.camelToSnakeCase(className);
+    const table = this.table(className);
     const query: RawQuery[] = [];
 
     if (notNull && defaultValue !== undefined) {
       query.push({
-        exec: `ALTER TABLE ${db.schemaName}.${tableName} ADD ${columName} ${type} NOT NULL DEFAULT ${defaultValue};`,
+        exec: `ALTER TABLE ${table} ADD ${columName} ${type} NOT NULL DEFAULT ${defaultValue};`,
         param: [],
       });
     } else if (notNull) {
       query.push({
-        exec: `ALTER TABLE ${db.schemaName}.${tableName} ADD ${columName} ${type} NOT NULL;`,
+        exec: `ALTER TABLE ${table} ADD ${columName} ${type} NOT NULL;`,
         param: [],
       });
     } else {
       query.push({
-        exec: `ALTER TABLE ${db.schemaName}.${tableName} ADD ${columName} ${type};`,
+        exec: `ALTER TABLE ${table} ADD ${columName} ${type};`,
         param: [],
       });
     }
 
     if (defaultValue !== undefined && deleteDefault) {
       query.push({
-        exec: `ALTER TABLE ${db.schemaName}.${tableName} ALTER COLUMN ${columName} DROP DEFAULT ;`,
+        exec: `ALTER TABLE ${table} ALTER COLUMN ${columName} DROP DEFAULT ;`,
         param: [],
       });
     }
@@ -86,10 +86,10 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
     columName: string,
   ): Promise<boolean> {
     const db = this.getDb();
-    const tableName = XUtil.camelToSnakeCase(className);
+    const table = this.table(className);
     const query: RawQuery[] = [];
     query.push({
-      exec: `ALTER TABLE ${db.schemaName}.${tableName} DROP COLUMN ${columName};`,
+      exec: `ALTER TABLE ${table} DROP COLUMN ${columName};`,
       param: [],
     });
     await db.runScripts(...query);

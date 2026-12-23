@@ -5,12 +5,14 @@ All notable changes to this project will be documented in this file.
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 ### Added
 - `transaction()`: all calls within belong to it, also those of the entities and of other modules. An error undoes everything
+- Option `prefix`, and the settings `DB_SCHEMA` and `DB_MOVE_TO_PREFIX`
 - Constraints, indexes, types of the database and functions for updates, see the changelog of `core`
 ### Changed
 - Breaking: `long` and `double` are numbers, before they were text. A `long` that is not exact as a number throws an error
 - `initNewTable` accepts a table that exists already
 - Deprecated: `PGUpdate`, use `CoreDBUpdate`
 - Breaking: needs exactly `@grandlinex/core` 4.0.0-alpha.1
+- Breaking: all modules share one schema with the name of the `appCode`, the tables start with the name of their module. Databases of version 3 have to be moved once, see MIGRATION.md
 - Breaking: all modules of a kernel share one pool, so `POSTGRES_MAX_CON` applies to the whole app
 - Breaking: database updates and the creation of a new database run in a transaction
 - `queryScript` logs a failed query like `runScripts`, and `printLog` includes its queries
