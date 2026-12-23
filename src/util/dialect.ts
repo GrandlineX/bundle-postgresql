@@ -47,6 +47,8 @@ const postgresDialect: SQLDialect = {
 
   oneOf: (column, values, add) => `${column} = ANY(${add(values)})`,
 
+  sortBy: (column, order) => `${column} ${order}`,
+
   range: (limit, offset) =>
     [
       limit !== undefined ? `LIMIT ${limit}` : '',

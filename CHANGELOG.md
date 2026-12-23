@@ -6,6 +6,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 ### Added
 - `transaction()`: all calls within belong to it, also those of the entities and of other modules. An error undoes everything
 - Option `prefix`, and the settings `DB_SCHEMA` and `DB_MOVE_TO_PREFIX`
+- `query()` with joins and groups, `db.sql`, and more functions of the entities, see the changelog of `core`
 - Constraints, indexes, types of the database and functions for updates, see the changelog of `core`
 ### Changed
 - Breaking: `long` and `double` are numbers, before they were text. A `long` that is not exact as a number throws an error
