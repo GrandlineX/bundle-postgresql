@@ -1,8 +1,6 @@
 import {
-  CoreEntity,
   CoreSQLCon,
   type CoreTransactions,
-  getColumnMeta,
   type ICoreCache,
   type ICoreClient,
   type ICoreKernel,
@@ -19,7 +17,8 @@ import pg, {
   type QueryResult,
   type QueryResultBase,
 } from 'pg';
-import { mappingWithDataType, postgresDialect } from '../util/index.js';
+import { postgresDialect } from '../util/index.js';
+import PGSchema from './PGSchema.js';
 import { openPool, releasePool, transactionsOf } from './PGPool.js';
 
 type PGDBType = Pool;
@@ -52,7 +51,9 @@ export default class PGCon<
 
   printLog: boolean;
 
-  protected readonly dialect = postgresDialect;
+  readonly dialect = postgresDialect;
+
+  readonly schemaDriver = new PGSchema(this);
 
   constructor(
     module: ICoreKernelModule<any, any, any, any, any>,
@@ -79,33 +80,6 @@ export default class PGCon<
   /** True even if there was nothing to delete */
   protected isDeleted(): boolean {
     return true;
-  }
-
-  transformEntityKeys<E extends CoreEntity>(entity: E): string {
-    const keys: (keyof E)[] = Object.keys(entity) as (keyof E)[];
-    const out: string[] = [];
-
-    keys.forEach((key) => {
-      const meta = getColumnMeta(entity, key);
-      if (meta?.dataType) {
-        mappingWithDataType(meta, out, key, this.schemaName);
-      } else {
-        const type = typeof entity[key];
-        switch (type) {
-          case 'bigint':
-          case 'number':
-            out.push(`${String(key)} INT`);
-            break;
-          case 'string':
-            out.push(`${String(key)} TEXT`);
-            break;
-          default:
-            break;
-        }
-      }
-    });
-
-    return out.join(',\n');
   }
 
   async connect(): Promise<boolean> {

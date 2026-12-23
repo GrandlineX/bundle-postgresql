@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 ### Added
 - `transaction()`: all calls within belong to it, also those of the entities and of other modules. An error undoes everything
+- Constraints, indexes, types of the database and functions for updates, see the changelog of `core`
 ### Changed
+- Breaking: `long` and `double` are numbers, before they were text. A `long` that is not exact as a number throws an error
+- `initNewTable` accepts a table that exists already
+- Deprecated: `PGUpdate`, use `CoreDBUpdate`
 - Breaking: needs exactly `@grandlinex/core` 4.0.0-alpha.1
 - Breaking: all modules of a kernel share one pool, so `POSTGRES_MAX_CON` applies to the whole app
 - Breaking: database updates and the creation of a new database run in a transaction
@@ -14,6 +18,9 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - Breaking: `runScripts`, and with it all functions of the entities, throws an error if a query fails instead of returning an empty result
 - Breaking: dates are written in UTC, before in the time zone of the process. If your app did not run in UTC, convert the old data once
 ### Fixed
+- Fields with upper case letters in their name, such as `startsAt`, were missing in objects from the database
+- `null` in a field with the `dataType` `json` is stored as `NULL`, so `isNull` finds it
+- The `dataType` `serial` works, before the table could not be created
 - Dates came back shifted if the process did not run in UTC
 - `alterTableAddColumn` and `alterTableDeleteColumn` reported success after an error, so the update never ran again
 - Losing an idle connection, for example when the database restarts, no longer ends the process
@@ -22,6 +29,8 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - `setConfig` and `getConfig` accept values with a quote
 - A schema name with upper case letters no longer stops the second start
 - `notIn` with an empty list finds everything, `in` with an empty list finds nothing
+### Removed
+- Breaking: `mappingWithDataType` and `transformEntityKeys`
 
 ## [3.0.0] - 2026-08-22
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).

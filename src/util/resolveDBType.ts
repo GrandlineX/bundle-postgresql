@@ -20,6 +20,8 @@ export default function resolveDBType(dType: DataType) {
       return 'BOOLEAN';
     case 'date':
       return 'TIMESTAMP';
+    case 'serial':
+      return 'SERIAL';
     case 'json':
       return 'JSON';
     default:

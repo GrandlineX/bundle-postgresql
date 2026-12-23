@@ -7,20 +7,25 @@ import PGCon from './PGCon.js';
  * Extends {@link CoreDBUpdate} specialized for the {@link PGCon} connection type.
  *
  * @abstract
+ * @deprecated use {@link CoreDBUpdate}, it has functions for all changes and works
+ * with every SQL database.
  */
 export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
   /**
    * Initialize a new table in the database.
-   * This method is used to create a new table in the database.
+   * A table that exists already stays as it is.
+   * @deprecated use `createTable`
    * @param className
    */
-  protected initNewTable(className: string): Promise<boolean> {
-    return this.getDb().getEntityWrapper(className)!.init();
+  protected async initNewTable(className: string): Promise<boolean> {
+    await this.createTable(className);
+    return true;
   }
 
   /**
    * Adds a new column to a database table corresponding to the provided class name.
    *
+   * @deprecated use `addColumn`
    * @param {string} className - The name of the class whose table will be altered. The table name is derived by converting the class name from camelCase to snake_case.
    * @param {string} columName - The name of the new column to add.
    * @param {string} type - The SQL data type of the new column (e.g., `"INTEGER"`, `"VARCHAR(255)"`).
@@ -71,6 +76,7 @@ export default abstract class PGUpdate extends CoreDBUpdate<PGCon> {
   /**
    * Deletes a column from the database table that corresponds to the given class name.
    *
+   * @deprecated use `dropColumn`
    * @param {string} className The name of the class representing the table. The method converts this name from camelCase to snake_case to derive the actual table name.
    * @param {string} columName The name of the column to be removed from the table.
    * @returns {Promise<boolean>} A promise that resolves to `true`. It rejects if the statement fails, then the version of the database stays as it is.

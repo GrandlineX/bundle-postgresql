@@ -21,6 +21,23 @@ them once, in the same release that brings version 4:
    runs exactly once. The packages have no such columns of their own, so only your
    entities matter.
 
+```ts
+class DatesToUTC extends CoreDBUpdate<VisitDb> {
+  constructor(db: VisitDb) {
+    super('1', '2', db);
+  }
+
+  async perform(): Promise<boolean> {
+    // The second value names fields that are in UTC already
+    await this.convertDatesToUTC('Europe/Berlin', { Visit: ['created'] });
+    return true;
+  }
+}
+```
+
+It converts all columns of the type `TIMESTAMP` that belong to a field with the
+`dataType` `date`. For other columns, use SQL:
+
 ```sql
 UPDATE visits.visit
 SET visited = visited AT TIME ZONE 'Europe/Berlin' AT TIME ZONE 'UTC';
@@ -36,6 +53,28 @@ If you worked around the shift in your own code, remove that code. Setting
 In a column of the type `DATE` that you created yourself, a `Date` at midnight local
 time is now stored as the day before if your time zone is ahead of UTC. Pass the day
 as text instead, such as `'2026-07-01'`.
+
+### `long` and `double` are numbers
+
+Fields with the `dataType` `long` and `double` were text, although the class says
+`number`. Now they are numbers. Remove conversions that only work with text, such as
+`value.replace(...)`. `Number(value)` does no harm.
+
+A `long` above `Number.MAX_SAFE_INTEGER` (2^53 - 1) throws an error when it is read,
+because the number would not be exact. Store such values as `string`. A `double` is
+rounded to the precision of a JavaScript number.
+
+### Upper case letters in fields
+
+PostgreSQL stores the name of a column in lower case. So a field `startsAt` was
+missing in objects from the database, and the value was in `startsat`. Now it is in
+`startsAt`. If you read `startsat` as a workaround, change it.
+
+### `PGUpdate` is deprecated
+
+It still works. `CoreDBUpdate` from `core` can do more and works with every SQL
+database: `createTable`, `addColumn` and `dropColumn` replace `initNewTable`,
+`alterTableAddColumn` and `alterTableDeleteColumn`.
 
 ### One pool for all modules
 
