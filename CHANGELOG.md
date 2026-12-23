@@ -18,6 +18,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - `alterTableAddColumn` and `alterTableDeleteColumn` reported success after an error, so the update never ran again
 - Losing an idle connection, for example when the database restarts, no longer ends the process
 - A start that failed while creating the database no longer leaves an incomplete one behind that the next start takes for complete
+- Security: `order`, `limit` and `offset` of a list are checked. Before, values from a request could inject SQL. Version 3 and older are affected as well
 - `setConfig` and `getConfig` accept values with a quote
 - A schema name with upper case letters no longer stops the second start
 - `notIn` with an empty list finds everything, `in` with an empty list finds nothing

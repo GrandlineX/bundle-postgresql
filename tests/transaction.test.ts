@@ -14,11 +14,13 @@ const createKernel = () =>
 const drop = (db: any) =>
   db.runScripts({ exec: `DROP SCHEMA ${db.schemaName} CASCADE;`, param: [] });
 
-TestLib.testTransaction({
+const options: Parameters<typeof TestLib.testTransaction>[0] = {
   kernel: createKernel(),
   create: (mod, version) => new PGCon(mod, version),
   cleanUp: drop,
-});
+};
+TestLib.testTransaction(options);
+TestLib.testSQL(options);
 
 const run = `pool_${process.pid}_${Date.now()}`;
 
