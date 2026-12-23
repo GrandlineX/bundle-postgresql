@@ -91,8 +91,8 @@ export class VisitModule extends CoreKernelModule<any, VisitDb, null, null, null
 
 | Setting | |
 | --- | --- |
-| `DBPATH` | Host of the server |
-| `DBPORT` | Port of the server |
+| `POSTGRES_HOST` | Host of the server |
+| `POSTGRES_PORT` | Port of the server |
 | `POSTGRES_USER` | User, also the name of the database |
 | `POSTGRES_PASSWORD` | Password of the user |
 | `POSTGRES_MAX_CON` | Most connections at the same time for the whole app, 10 by default |

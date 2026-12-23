@@ -92,8 +92,8 @@ export default class PGCon<
 
   async connect(): Promise<boolean> {
     const store = this.getConfigStore();
-    const host = store.get('DBPATH');
-    const port = store.get('DBPORT');
+    const host = store.get('POSTGRES_HOST');
+    const port = store.get('POSTGRES_PORT');
     const password = store.get('POSTGRES_PASSWORD');
     const user = store.get('POSTGRES_USER');
     const maxCon = store.get('POSTGRES_MAX_CON');
