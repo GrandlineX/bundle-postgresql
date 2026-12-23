@@ -1,7 +1,7 @@
 {
   "name": "@grandlinex/bundle-postgresql",
   "version": "4.0.0-alpha.1",
-  "description": "",
+  "description": "PostgreSQL for the entities of GrandLineX",
   "type": "module",
   "exports": {
     ".": {
@@ -69,6 +69,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/GrandlineX/bundle-postgresql"
+    "url": "git+https://github.com/GrandlineX/bundle-postgresql.git"
+  },
+  "homepage": "https://www.grandlinex.com/docs/packages/bundle-postgresql/",
+  "bugs": {
+    "url": "https://github.com/GrandlineX/bundle-postgresql/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

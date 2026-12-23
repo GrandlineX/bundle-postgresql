@@ -1,13 +1,21 @@
-# ci.yml file for GitHub Actions
-name: CI
+# Publishes the API reference on GitHub Pages
+name: API reference
 
 on:
   push:
     branches:
       - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  build_and_lint:
+  docs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repository
@@ -21,10 +29,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Create the docs directory locally in CI
+      - name: Create the API reference
         run: npm run makeDocs
 
-      - name: Deploy 🚀
+      - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages

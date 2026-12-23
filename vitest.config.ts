@@ -5,7 +5,7 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reportsDirectory: './docs/coverage',
-            reporter: ['text', 'cobertura', 'html'],
+            reporter: ['text', 'cobertura', 'html', 'lcovonly'],
         },
         reporters:  ['default', 'junit'],
         outputFile: { junit: './docs/coverage/junit.xml' },

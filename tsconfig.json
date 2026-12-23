@@ -20,10 +20,24 @@
   },
   "include": ["src","tests"],
   "typedocOptions": {
+    "name": "@grandlinex/bundle-postgresql",
     "entryPoints": [
       "./src"
     ],
     "out": "docs",
-    "exclude": "node_modules"
+    "exclude": "node_modules",
+    "includeVersion": true,
+    "validation": {
+      "notExported": false
+    },
+    "externalSymbolLinkMappings": {
+      "@grandlinex/core": {
+        "*": "https://www.grandlinex.com/core/"
+      }
+    },
+    "navigationLinks": {
+      "Documentation": "https://www.grandlinex.com/docs/packages/bundle-postgresql/",
+      "GitHub": "https://github.com/GrandlineX/bundle-postgresql"
+    }
   }
 }
