@@ -9,6 +9,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - `query()` with joins and groups, `db.sql`, and more functions of the entities, see the changelog of `core`
 - Constraints, indexes, types of the database and functions for updates, see the changelog of `core`
 ### Changed
+- Breaking: the settings `DBPATH` and `DBPORT` are now `POSTGRES_HOST` and `POSTGRES_PORT`
 - Breaking: `long` and `double` are numbers, before they were text. A `long` that is not exact as a number throws an error
 - `initNewTable` accepts a table that exists already
 - Deprecated: `PGUpdate`, use `CoreDBUpdate`

@@ -5,6 +5,21 @@
 Update `@grandlinex/core` to 4.0 as well. The changes of `core` apply as well, see its
 [MIGRATION.md](https://github.com/GrandlineX/core/blob/HEAD/MIGRATION.md).
 
+### New names for host and port
+
+| Before | Now |
+| --- | --- |
+| `DBPATH` | `POSTGRES_HOST` |
+| `DBPORT` | `POSTGRES_PORT` |
+
+Rename them everywhere you set them: `.env` files, Dockerfiles, compose files, pipelines. The
+old names are ignored. Without the new ones the database does not connect and the log contains
+`NO PG CONFIG FOUND`.
+
+In Kubernetes, a service with the name `postgres` sets `POSTGRES_PORT` to an address such as
+`tcp://10.0.0.1:5432`. Set `POSTGRES_PORT` in the container yourself, or turn that off with
+`enableServiceLinks: false`.
+
 ### One schema for all modules
 
 In version 3 every module had a schema of its own, in SQLite a file. Now all modules of
