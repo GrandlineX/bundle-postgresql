@@ -8,6 +8,8 @@ include:
   - project: 'grandlinex/templates'
     file: '/sonar/core-sonar.yml'
   - project: 'grandlinex/templates'
+    file: '/deploy/docs.yml'
+  - project: 'grandlinex/templates'
     file: '/deploy/npm-deploy.yml'
   - project: 'grandlinex/templates'
     file: '/deploy/npm-gitlab-deploy.yml'
