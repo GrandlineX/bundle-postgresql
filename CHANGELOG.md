@@ -1,27 +1,20 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-### Changed
-- The npm package no longer contains `CHANGELOG.md` and `MIGRATION.md`, both files are in the repository
-
-## [4.0.0-alpha.2] - Unreleased
-### Added
-- Setting `POSTGRES_DATABASE`: name of the database. Without it, the database has the name of the user, as before
-
-## [4.0.0-alpha.1] - Unreleased
+## [4.0.0] - 2026-12-24
 Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 ### Added
 - `transaction()`: all calls within belong to it, also those of the entities and of other modules. An error undoes everything
 - Option `prefix`, and the settings `DB_SCHEMA` and `DB_MOVE_TO_PREFIX`
 - `query()` with joins and groups, `db.sql`, and more functions of the entities, see the changelog of `core`
 - Constraints, indexes, types of the database and functions for updates, see the changelog of `core`
+- Setting `POSTGRES_DATABASE`: name of the database. Without it, the database has the name of the user, as before
 ### Changed
 - Breaking: the settings `DBPATH` and `DBPORT` are now `POSTGRES_HOST` and `POSTGRES_PORT`
 - Breaking: `long` and `double` are numbers, before they were text. A `long` that is not exact as a number throws an error
 - `initNewTable` accepts a table that exists already
 - Deprecated: `PGUpdate`, use `CoreDBUpdate`
-- Breaking: needs exactly `@grandlinex/core` 4.0.0-alpha.1
+- Breaking: needs `@grandlinex/core` 4.0, any patch version
 - Breaking: all modules share one schema with the name of the `appCode`, the tables start with the name of their module. Databases of version 3 have to be moved once, see MIGRATION.md
 - Breaking: all modules of a kernel share one pool, so `POSTGRES_MAX_CON` applies to the whole app
 - Breaking: database updates and the creation of a new database run in a transaction
@@ -31,6 +24,7 @@ Contains breaking changes, see [MIGRATION.md](MIGRATION.md).
 - Breaking: dates are written in UTC, before in the time zone of the process. If your app did not run in UTC, convert the old data once
 - The README describes installation, use and settings, and links to the new documentation
 - The npm package no longer contains the settings of the build
+- The npm package no longer contains `CHANGELOG.md` and `MIGRATION.md`, both files are in the repository
 ### Fixed
 - Fields with upper case letters in their name, such as `startsAt`, were missing in objects from the database
 - `null` in a field with the `dataType` `json` is stored as `NULL`, so `isNull` finds it
